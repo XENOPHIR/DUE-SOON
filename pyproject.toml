@@ -10,6 +10,9 @@ dependencies = [
     "uvicorn[standard]>=0.50",
     "pydantic-settings>=2.10",
     "python-json-logger>=4.0",
+    "sqlalchemy>=2.0",
+    "alembic>=1.16",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
