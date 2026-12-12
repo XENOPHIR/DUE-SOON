@@ -15,6 +15,7 @@ from sqlalchemy import (
     Text,
     false,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -43,6 +44,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     timezone: Mapped[str] = mapped_column(String(64), server_default="Asia/Baku")
     is_admin: Mapped[bool] = mapped_column(server_default=false())
+    # Part of every login token; raised on sign-out, so older tokens stop working
+    session_version: Mapped[int] = mapped_column(server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     deadlines: Mapped[list["Deadline"]] = relationship(
@@ -83,3 +86,17 @@ class Deadline(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="deadlines")
+
+
+class InviteCode(Base):
+    """Single-use code that allows one registration when REGISTRATION_MODE=invite."""
+
+    __tablename__ = "invite_codes"
+
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
+    # SHA-256 of the code: the code itself is shown once and never stored
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    used_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
