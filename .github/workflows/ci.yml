@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -11,6 +12,23 @@ jobs:
   checks:
     name: Lint, tests and dependency scan
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: due_soon
+          POSTGRES_PASSWORD: due_soon
+          POSTGRES_DB: due_soon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U due_soon -d due_soon_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Throwaway database that exists only while this job runs
+      TEST_DATABASE_URL: postgresql+psycopg://due_soon:due_soon@localhost:5432/due_soon_test
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -32,8 +50,8 @@ jobs:
           ruff check .
           ruff format --check .
 
-      - name: Tests with coverage
-        run: pytest --cov-report=xml
+      - name: Tests with coverage against PostgreSQL
+        run: pytest --cov-report=xml --cov-fail-under=90
 
       - name: Coverage summary
         if: always()
@@ -50,15 +68,25 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v7
 
-      - name: Build the image
-        run: docker build -t due-soon:ci .
-
-      - name: Start the container and check the health endpoint
+      - name: Start the database, migrations and API
         run: |
-          docker run -d --name due-soon -p 8000:8000 due-soon:ci
+          cp .env.example .env
+          docker compose up --build --detach
+
+      - name: Check the health endpoint
+        run: |
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:8000/v1/health; then exit 0; fi
-            sleep 1
+            sleep 2
           done
-          docker logs due-soon
           exit 1
+
+      - name: Show containers and logs
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
