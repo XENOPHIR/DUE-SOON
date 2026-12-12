@@ -298,6 +298,84 @@
             "APIKeyCookie": []
           }
         ]
+      },
+      "patch": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Change settings",
+        "description": "Time zone, morning report time and reminder hours. Send only what changes.",
+        "operationId": "update_settings_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF check failed (cookie sign-in only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/v1/deadlines": {
@@ -778,10 +856,104 @@
           }
         }
       }
+    },
+    "/v1/agenda": {
+      "get": {
+        "tags": [
+          "agenda"
+        ],
+        "summary": "What to work on now",
+        "description": "Active deadlines in five zones, checked in this order: overdue; due today or tomorrow (a low-priority deadline due tomorrow goes to soon); time to start preparing; preparation starts within 7 days (soon); later. Inside a zone: priority, then due date.",
+        "operationId": "read_agenda_v1_agenda_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agenda"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Agenda": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today",
+            "description": "Today in the user's time zone"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/AgendaZone"
+            },
+            "type": "array",
+            "title": "Zones",
+            "description": "overdue, today_or_tomorrow, time_to_start, soon, later; always all five"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "zones"
+        ],
+        "title": "Agenda"
+      },
+      "AgendaZone": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "items"
+        ],
+        "title": "AgendaZone"
+      },
       "Body_sign_in_v1_auth_token_post": {
         "properties": {
           "grant_type": {
@@ -1314,6 +1486,53 @@
         ],
         "title": "RegisterRequest"
       },
+      "SettingsUpdate": {
+        "properties": {
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "IANA time zone, for example Asia/Baku"
+          },
+          "report_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Time",
+            "description": "Local time of the morning report, for example 09:00"
+          },
+          "remind_hours_before": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 24.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind Hours Before",
+            "description": "Hours before a timed deadline; 0 turns it off"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SettingsUpdate",
+        "description": "Only the fields that are sent change."
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -1353,6 +1572,22 @@
             "type": "string",
             "title": "Timezone"
           },
+          "report_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Report Time",
+            "description": "Local time of the morning report"
+          },
+          "remind_hours_before": {
+            "type": "integer",
+            "title": "Remind Hours Before",
+            "description": "Hours before a timed deadline to remind"
+          },
+          "telegram_linked": {
+            "type": "boolean",
+            "title": "Telegram Linked",
+            "description": "Telegram reminders are planned, not built yet"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1364,9 +1599,23 @@
           "id",
           "email",
           "timezone",
+          "report_time",
+          "remind_hours_before",
+          "telegram_linked",
           "created_at"
         ],
         "title": "UserOut"
+      },
+      "Zone": {
+        "type": "string",
+        "enum": [
+          "overdue",
+          "today_or_tomorrow",
+          "time_to_start",
+          "soon",
+          "later"
+        ],
+        "title": "Zone"
       }
     },
     "securitySchemes": {

@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `GET /v1/agenda`: active deadlines in five priority zones (overdue, today or tomorrow, time to start, soon, later), sorted by priority and due date.
+- `PATCH /v1/me` to change the time zone, the morning report time and the reminder hours; `GET /v1/me` shows them.
+- Reminder rules for the coming Telegram reminders: morning report, day before, due day and hours before. Sending is not built yet.
+
 ## [0.1.0] - 2026-12-12
 
 First version: accounts and deadlines through the API.

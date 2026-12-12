@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 
 import pytest
 from sqlalchemy import delete, func, select, text
@@ -107,3 +107,22 @@ def test_deleting_a_user_deletes_their_deadlines(db):
     db.execute(delete(User).where(User.id == user.id))
 
     assert db.scalar(select(func.count()).select_from(Deadline)) == 0
+
+
+def test_reminder_hours_must_be_between_0_and_24(db):
+    user = make_user()
+    user.remind_hours_before = 25
+    db.add(user)
+
+    with pytest.raises(IntegrityError, match="ck_users_remind_hours_before_range"):
+        db.flush()
+
+
+def test_new_users_get_default_reminder_settings(db):
+    user = make_user()
+    db.add(user)
+    db.flush()
+
+    assert user.report_time == time(9, 0)
+    assert user.remind_hours_before == 2
+    assert user.telegram_linked is False
