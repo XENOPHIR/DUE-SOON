@@ -2,12 +2,14 @@
 
 import argparse
 import json
+import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from due_soon.core import slo
 from due_soon.core.security import hash_invite_code, new_invite_code
 from due_soon.db.models import InviteCode
 from due_soon.db.session import get_session_factory
@@ -44,6 +46,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     openapi = commands.add_parser("export-openapi", help="write the OpenAPI description to a file")
     openapi.add_argument("path", nargs="?", type=Path, default=Path("docs/openapi.json"))
+
+    report = commands.add_parser("slo-report", help="check the SLOs against JSON request logs")
+    report.add_argument("logs", nargs="?", type=Path, help="log file (default: standard input)")
     return parser
 
 
@@ -55,9 +60,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             db.commit()
         print(f"Invite code: {code}")
         print(f"It works once and expires in {args.days} days. It is not stored, copy it now.")
-    else:
+    elif args.command == "export-openapi":
         export_openapi(args.path)
         print(f"OpenAPI description written to {args.path}")
+    elif args.logs is None:
+        print(slo.describe(slo.measure(sys.stdin)))
+    else:
+        with args.logs.open(encoding="utf-8") as logs:
+            print(slo.describe(slo.measure(logs)))
     return 0
 
 
