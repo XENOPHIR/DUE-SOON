@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block scripts %}<script src="/static/settings.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Settings</h1>
+  <p class="muted" id="email"></p>
+</div>
+<form id="settings-form" class="panel">
+  <label>Time zone
+    <input name="timezone" list="timezones" required autocomplete="off">
+    <datalist id="timezones">
+      {% for name in timezones %}<option value="{{ name }}"></option>{% endfor %}
+    </datalist>
+  </label>
+  <div class="row">
+    <label>Morning report at <input type="time" name="report_time" required></label>
+    <label>Remind hours before <small>0 turns it off</small>
+      <input type="number" name="remind_hours_before" min="0" max="24" required>
+    </label>
+  </div>
+  <p class="muted">Reminders in Telegram are coming later; they will use these settings.</p>
+  <p class="message" id="message" hidden></p>
+  <div class="actions">
+    <button class="primary" type="submit">Save</button>
+    <button type="button" id="sign-out">Sign out on every device</button>
+  </div>
+</form>
+{% endblock %}

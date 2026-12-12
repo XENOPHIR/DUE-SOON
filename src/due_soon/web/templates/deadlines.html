@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}All deadlines{% endblock %}
+{% block scripts %}<script src="/static/deadlines.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>All deadlines</h1>
+  <p class="muted" id="total"></p>
+</div>
+<div class="toolbar">
+  <div class="tabs" role="group" aria-label="Which deadlines">
+    <button type="button" data-view="active" aria-pressed="true">Active</button>
+    <button type="button" data-view="archive" aria-pressed="false">Archive</button>
+  </div>
+  <label>Type
+    <select id="filter-type">
+      <option value="">All</option>
+      {% for value, label in types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Priority
+    <select id="filter-priority">
+      <option value="">All</option>
+      {% for value, label in priorities.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+</div>
+<p class="message" id="message" hidden></p>
+<div id="list" class="cards"><p class="muted">Loading…</p></div>
+<div class="pager">
+  <button type="button" id="previous" hidden>Previous</button>
+  <button type="button" id="next" hidden>Next</button>
+</div>
+{% endblock %}
