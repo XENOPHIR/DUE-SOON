@@ -25,6 +25,59 @@ docker compose up --build
 Docker Compose starts PostgreSQL, applies the database migrations with a one-off `migrate` service and then starts the API.
 Then open <http://localhost:8000/v1/health> and the interactive API docs at <http://localhost:8000/docs>.
 
+## Configuration
+
+All settings come from environment variables. Docker Compose reads them from `.env` (see `.env.example`).
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_ENV` | `development` | `production` refuses to start without `SECRET_KEY` |
+| `SECRET_KEY` | temporary random key | Signs login tokens, at least 32 random characters |
+| `REGISTRATION_MODE` | `open` | `open`, `invite` (an invite code is needed) or `closed` |
+| `TOKEN_LIFETIME_DAYS` | `7` | How long a sign-in lasts |
+| `COOKIE_SECURE` | `true` | Send cookies over HTTPS only; `false` for local HTTP |
+| `DATABASE_URL` | local PostgreSQL | Database for the API and migrations run outside Docker |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | see `.env.example` | Database started by Docker Compose |
+| `LOG_LEVEL` | `INFO` | Level of the JSON logs |
+| `PORT` | `8000` | Port of the API |
+
+## Authentication
+
+1. **Create an account:** `POST /v1/auth/register` with `{"email": ..., "password": ...}` (8 to 128 characters).
+   With `REGISTRATION_MODE=invite` also send `invite_code`. An administrator creates one with
+   `docker compose exec api python -m due_soon.cli create-invite`.
+2. **Sign in:** `POST /v1/auth/token` with the form fields `username` (your email) and `password`.
+   The answer contains a Bearer token that is valid for 7 days.
+3. **Use the token:** send `Authorization: Bearer <token>`. In the interactive docs press
+   **Authorize** and enter your email and password.
+4. **Sign out on every device:** `DELETE /v1/auth/token`.
+
+```bash
+curl -X POST http://localhost:8000/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email": "me@example.com", "password": "a-long-password"}'
+curl -X POST http://localhost:8000/v1/auth/token -d "username=me@example.com&password=a-long-password"
+curl http://localhost:8000/v1/me -H "Authorization: Bearer <access_token>"
+```
+
+The web app uses the same sign-in and keeps the token in an HttpOnly cookie. Requests that change
+data with that cookie must also send the `X-CSRF-Token` header with the value of the `due_soon_csrf`
+cookie. Sign-in is limited to 5 attempts per minute and registration to 5 per hour from one address.
+
+## API
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /v1/health` | Status of the service and its database |
+| `POST /v1/auth/register` | Create an account |
+| `POST /v1/auth/token` | Sign in |
+| `DELETE /v1/auth/token` | Sign out on every device |
+| `GET /v1/me` | The signed-in user |
+
+Every error has the same shape: `{"error": {"code": "...", "message": "...", "details": [...]}}`.
+The OpenAPI description is in [docs/openapi.json](docs/openapi.json). After changing the API,
+regenerate it with `python -m due_soon.cli export-openapi`; a test checks that it is up to date.
+
 ## Local development
 
 ```bash
@@ -59,10 +112,10 @@ alembic revision --autogenerate -m "describe the change"  # after editing src/du
 ## Project structure
 
 ```text
-src/due_soon/   application code: api, core settings and logging, db models and sessions
+src/due_soon/   application code: API routes, settings, security, database models, admin commands
 migrations/     database migrations (Alembic)
 tests/          automated tests
-docs/           changelog and project documents
+docs/           OpenAPI description, changelog and project documents
 .github/        CI pipeline and pull request template
 ```
 
