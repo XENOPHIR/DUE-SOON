@@ -10,6 +10,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Project structure with settings read from environment variables.
 - Structured JSON logs with the method, path, status and duration of every request.
-- `GET /v1/health` endpoint and the OpenAPI description at `/v1/openapi.json`.
-- CI pipeline on every push and pull request: linter, tests with coverage, dependency vulnerability scan and a Docker image smoke test.
-- Dockerfile and docker-compose to run the service with one command.
+- `GET /v1/health` endpoint and the OpenAPI description at `/v1/openapi.json`. The health check also queries the database and answers 503 when it is unavailable.
+- PostgreSQL database with `users` and `deadlines` tables, managed by Alembic migrations.
+- CI pipeline on pull requests and pushes to `main`: linter, tests with coverage against PostgreSQL, dependency vulnerability scan and a smoke test of the whole Docker Compose stack.
+- Dockerfile and Docker Compose setup that starts PostgreSQL, applies migrations and runs the API with one command.
