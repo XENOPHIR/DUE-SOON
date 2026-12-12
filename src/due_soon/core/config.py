@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +11,8 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     log_level: str = "INFO"
+    # SecretStr keeps the database password out of logs and error messages.
+    database_url: SecretStr = SecretStr("postgresql+psycopg://due_soon@localhost:5432/due_soon")
 
 
 @lru_cache
