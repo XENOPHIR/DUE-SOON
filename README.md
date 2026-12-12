@@ -7,7 +7,7 @@ Personal tracker of study and career deadlines: exams, coursework, interviews an
 
 ## Author
 
-Murad Babayev, group M636i
+XENOPHIR
 
 ## Features
 
