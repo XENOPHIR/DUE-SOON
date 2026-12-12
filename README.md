@@ -4,12 +4,14 @@ Personal tracker of study and career deadlines: exams, coursework, interviews an
 
 > **Status:** version 0.1.0: accounts and deadlines through the API. Next: priority zones and the web interface.
 
-## Planned features
+## Features
 
-- Deadlines with a type, priority, preparation days, status and checklist
-- Priority zones: overdue, today or tomorrow, time to start, soon, later
-- Morning report and reminders in Telegram
-- Simple web interface
+- Deadlines with a type, priority, preparation days and status; done and cancelled ones move to the archive
+- Priority zones that answer "what now?": overdue, today or tomorrow, time to start, soon, later
+- Settings: time zone, morning report time, reminder hours
+- Web interface (in progress)
+- Morning report and reminders in Telegram: planned. The rules for what to send and when are ready
+  in `src/due_soon/core/reminders.py`; sending is not built yet
 
 ## Tech stack
 
@@ -72,7 +74,9 @@ cookie. Sign-in is limited to 5 attempts per minute and registration to 5 per ho
 | `POST /v1/auth/register` | Create an account |
 | `POST /v1/auth/token` | Sign in |
 | `DELETE /v1/auth/token` | Sign out on every device |
-| `GET /v1/me` | The signed-in user |
+| `GET /v1/me` | The signed-in user and their settings |
+| `PATCH /v1/me` | Change the time zone, morning report time and reminder hours |
+| `GET /v1/agenda` | What to work on now: active deadlines in five priority zones |
 | `GET /v1/deadlines` | List deadlines: `view=active` (default) or `archive`, filters `type` and `priority`, `limit` and `offset` |
 | `POST /v1/deadlines` | Add a deadline |
 | `GET /v1/deadlines/{id}` | Show one deadline |
@@ -88,6 +92,8 @@ curl -X POST http://localhost:8000/v1/deadlines \
 ```
 
 Without `due_time` it is due at 23:59 in your time zone (Asia/Baku by default). Without `priority` and `prep_days` the type decides: exam and documents high and 7 days, interview high and 3, independent work medium and 3, other low and 1. The answer includes `start_on`, the day to start preparing.
+
+`GET /v1/agenda` puts every active deadline into the first zone that matches: **overdue**; **today or tomorrow** (a low-priority deadline due tomorrow goes to *soon*); **time to start** (the preparation days have begun); **soon** (preparation starts within 7 days); **later**. Inside a zone the order is priority, then due date.
 
 Every error has the same shape: `{"error": {"code": "...", "message": "...", "details": [...]}}`.
 The OpenAPI description is in [docs/openapi.json](docs/openapi.json). After changing the API,
