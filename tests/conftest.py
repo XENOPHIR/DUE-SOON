@@ -12,14 +12,21 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, create_engine, make_url
 from sqlalchemy.orm import Session
 
 from due_soon.api.main import create_app
+from due_soon.core import security
+from due_soon.core.config import Settings, get_settings
 from due_soon.db.session import get_db
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+
+# Tests never read the developer's .env file: settings come from defaults and the test itself
+Settings.model_config["env_file"] = None
+get_settings.cache_clear()
 
 
 def alembic_config(connection: Connection) -> Config:
@@ -73,8 +80,28 @@ def db(engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture
 def client(db: Session) -> Iterator[TestClient]:
-    """API client whose requests run in the test session."""
+    """API client whose requests run in the test session (over HTTPS, so secure cookies work)."""
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
+
+
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """Cheap argon2 settings keep the tests fast; the app itself uses the library defaults."""
+    cheap = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
+    monkeypatch.setattr(security, "password_hasher", cheap)
+
+
+@pytest.fixture
+def settings_env(monkeypatch) -> Iterator[Callable[..., None]]:
+    """Change settings for one test, for example settings_env(registration_mode="closed")."""
+
+    def apply(**values: str) -> None:
+        for name, value in values.items():
+            monkeypatch.setenv(name.upper(), value)
+        get_settings.cache_clear()
+
+    yield apply
+    get_settings.cache_clear()
