@@ -2,12 +2,12 @@
 
 Personal tracker of study and career deadlines: exams, coursework, interviews and document submissions. It shows what to work on now, including the moment when it is time to start preparing. Reminders in Telegram are planned.
 
-> **Status:** version 1.0.0: accounts, deadlines, priority zones and the web interface.
-> Telegram reminders are planned.
+> **Status:** accounts, deadlines, priority zones and the web interface are ready;
+> Telegram reminders are planned. Releases: see [CHANGELOG](docs/CHANGELOG.md).
 
-## Team
+## Author
 
-- Murad Babayev (GitHub: XENOPHIR), group M636i. The project is done by one person.
+Murad Babayev, group M636i
 
 ## Features
 

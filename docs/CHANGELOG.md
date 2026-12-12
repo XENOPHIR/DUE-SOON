@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+### Changed
+
+- README: a shorter author line.
+
 ## [1.0.0] - 2026-12-12
 
 Ready for the course submission: documents and SLO measurement.
@@ -48,7 +54,8 @@ First version: accounts and deadlines through the API.
 - CI pipeline on every push and pull request: linter, tests with coverage against PostgreSQL, dependency vulnerability scan and a smoke test of the whole Docker Compose stack.
 - Dockerfile and Docker Compose setup that starts PostgreSQL, applies migrations and runs the API with one command.
 
-[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/XENOPHIR/DUE-SOON/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/XENOPHIR/DUE-SOON/releases/tag/v0.1.0
