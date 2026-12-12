@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
+First version: accounts and deadlines through the API.
+
 ### Added
 
 - Project structure with settings read from environment variables.
@@ -14,8 +18,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - PostgreSQL database with `users` and `deadlines` tables, managed by Alembic migrations.
 - Accounts: `POST /v1/auth/register`, sign-in with `POST /v1/auth/token` (a Bearer token, or an HttpOnly session cookie with CSRF protection for the web app), `DELETE /v1/auth/token` to sign out on every device, and `GET /v1/me`.
 - Passwords hashed with Argon2. Registration can be open, by invite or closed (`REGISTRATION_MODE`); invite codes are created with `python -m due_soon.cli create-invite` and stored only as hashes.
+- Deadlines API: `POST /v1/deadlines`, `GET /v1/deadlines` (active list or archive, filters and paging), `GET`, `PATCH` and `DELETE /v1/deadlines/{id}`. Each user sees only their own deadlines. Priority and preparation days default by type, a date without a time means 23:59 in the user's time zone, done and cancelled deadlines move to the archive, and deleted ones stay in the database.
 - Rate limits: 5 sign-in attempts per minute and 5 registrations per hour from one address.
 - One JSON format for every error response; unexpected errors are logged and answered with 500 without internal details.
 - OpenAPI description published in `docs/openapi.json` and checked by a test.
 - CI pipeline on every push and pull request: linter, tests with coverage against PostgreSQL, dependency vulnerability scan and a smoke test of the whole Docker Compose stack.
 - Dockerfile and Docker Compose setup that starts PostgreSQL, applies migrations and runs the API with one command.
+
+[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/XENOPHIR/DUE-SOON/releases/tag/v0.1.0
