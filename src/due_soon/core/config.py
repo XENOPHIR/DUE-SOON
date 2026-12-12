@@ -28,10 +28,11 @@ class Settings(BaseSettings):
         return "secret_key" not in self.model_fields_set
 
     @model_validator(mode="after")
-    def require_a_strong_secret_key_in_production(self) -> Self:
-        too_short = len(self.secret_key.get_secret_value()) < 32
-        if self.app_env == "production" and (self.secret_key_is_temporary or too_short):
-            raise ValueError("in production SECRET_KEY must be a random string of 32+ characters")
+    def check_secret_key(self) -> Self:
+        if len(self.secret_key.get_secret_value()) < 32:
+            raise ValueError("SECRET_KEY must be a random string of at least 32 characters")
+        if self.app_env == "production" and self.secret_key_is_temporary:
+            raise ValueError("SECRET_KEY must be set in production")
         return self
 
 

@@ -64,15 +64,17 @@ def test_settings_generate_a_temporary_secret_key_in_development(monkeypatch):
     assert settings.secret_key.get_secret_value() not in repr(settings)
 
 
-@pytest.mark.parametrize("secret_key", [None, "too-short"])
-def test_production_refuses_a_missing_or_weak_secret_key(monkeypatch, secret_key):
+def test_production_refuses_to_start_without_a_secret_key(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
-    values = {"app_env": "production"}
-    if secret_key is not None:
-        values["secret_key"] = secret_key
 
-    with pytest.raises(ValidationError, match="SECRET_KEY"):
-        Settings(**values)
+    with pytest.raises(ValidationError, match="SECRET_KEY must be set in production"):
+        Settings(app_env="production")
+
+
+@pytest.mark.parametrize("app_env", ["development", "production"])
+def test_a_short_secret_key_is_refused_everywhere(app_env):
+    with pytest.raises(ValidationError, match="at least 32 characters"):
+        Settings(app_env=app_env, secret_key="too-short")
 
 
 def test_production_accepts_a_strong_secret_key(monkeypatch):
