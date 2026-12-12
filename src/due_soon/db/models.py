@@ -78,8 +78,10 @@ class Deadline(Base):
         _enum_column(DeadlineStatus, "deadline_status"),
         server_default=DeadlineStatus.ACTIVE.value,
     )
-    # Set when a deadline is done, cancelled or deleted: it leaves the app but stays in the database
+    # Set when a deadline is done or cancelled: it moves from the active list to the archive
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when a deadline is deleted: it disappears from the app but stays in the database
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

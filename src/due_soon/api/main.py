@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 
 from due_soon import __version__
 from due_soon.api.errors import ErrorResponse, install_error_handlers
-from due_soon.api.routes import auth, health, me
+from due_soon.api.routes import auth, deadlines, health, me
 from due_soon.core.config import get_settings
 from due_soon.core.logging import configure_logging
 from due_soon.core.rate_limit import RateLimiter
@@ -59,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix="/v1")
     app.include_router(auth.router, prefix="/v1")
     app.include_router(me.router, prefix="/v1")
+    app.include_router(deadlines.router, prefix="/v1")
     return app
 
 
