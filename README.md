@@ -1,8 +1,13 @@
 # DUE-SOON
 
-Personal tracker of study and career deadlines: exams, coursework, interviews and document submissions. It shows what to work on now and sends reminders to Telegram, including the moment when it is time to start preparing.
+Personal tracker of study and career deadlines: exams, coursework, interviews and document submissions. It shows what to work on now, including the moment when it is time to start preparing. Reminders in Telegram are planned.
 
-> **Status:** version 0.2.0: accounts, deadlines, priority zones and the web interface.
+> **Status:** version 1.0.0: accounts, deadlines, priority zones and the web interface.
+> Telegram reminders are planned.
+
+## Team
+
+- Murad Babayev (GitHub: XENOPHIR), group M636i. The project is done by one person.
 
 ## Features
 
@@ -25,7 +30,9 @@ cp .env.example .env        # then set your own POSTGRES_PASSWORD
 docker compose up --build
 ```
 
-Docker Compose starts PostgreSQL, applies the database migrations with a one-off `migrate` service and then starts the API.
+Docker Compose builds the image, starts PostgreSQL, applies the database migrations with a one-off
+`migrate` service and then starts the API. To build only the image: `docker build -t due-soon .`;
+to stop everything: `docker compose down` (add `-v` to delete the database as well).
 Then open the web app at <http://localhost:8000>, the interactive API docs at
 <http://localhost:8000/docs> and the health check at <http://localhost:8000/v1/health>.
 
@@ -144,6 +151,14 @@ alembic upgrade head                                     # apply migrations to D
 alembic revision --autogenerate -m "describe the change"  # after editing src/due_soon/db/models.py
 ```
 
+## Documents
+
+- [OpenAPI description](docs/openapi.json)
+- [Security notes](docs/SECURITY.md)
+- [Service level objectives](docs/SLO.md)
+- [Dependency scan](docs/DEPENDENCY-SCAN.md)
+- [Changelog](docs/CHANGELOG.md)
+
 ## Project structure
 
 ```text
@@ -151,10 +166,7 @@ src/due_soon/   application code: API routes, web pages, settings, security, dat
                 admin commands
 migrations/     database migrations (Alembic)
 tests/          automated tests
-docs/           OpenAPI description, changelog and project documents
+docs/           OpenAPI description, security notes, SLOs, dependency scan, changelog
 .github/        CI pipeline and pull request template
 ```
 
-## Author
-
-Murad Babayev (XENOPHIR)

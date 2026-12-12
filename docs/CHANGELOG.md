@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
+Ready for the course submission: documents and SLO measurement.
+
+### Added
+
+- Security notes (`docs/SECURITY.md`): the main risks and the measures against them.
+- Service level objectives (`docs/SLO.md`): 99.5 % availability and 300 ms latency for 95 % of API requests, checked from the JSON logs with `python -m due_soon.cli slo-report`.
+- Dependency scan report (`docs/DEPENDENCY-SCAN.md`): pip-audit results and how findings are handled.
+- README: the team and group, the documents, and how to build and stop the containers.
+
 ## [0.2.0] - 2026-12-12
 
 Priority zones, settings and the web interface.
@@ -37,6 +48,7 @@ First version: accounts and deadlines through the API.
 - CI pipeline on every push and pull request: linter, tests with coverage against PostgreSQL, dependency vulnerability scan and a smoke test of the whole Docker Compose stack.
 - Dockerfile and Docker Compose setup that starts PostgreSQL, applies migrations and runs the API with one command.
 
-[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/XENOPHIR/DUE-SOON/releases/tag/v0.1.0
