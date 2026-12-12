@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{% if deadline_id %}Deadline{% else %}New deadline{% endif %}{% endblock %}
+{% block scripts %}<script src="/static/deadline.js" defer></script>{% endblock %}
+{% block main_attributes %}data-deadline-id="{{ deadline_id or '' }}"{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if deadline_id %}Deadline{% else %}New deadline{% endif %}</h1>
+  <p class="muted" id="status"></p>
+</div>
+<form id="deadline-form" class="panel">
+  <label>Title <input name="title" maxlength="200" required></label>
+  <label>Type
+    <select name="type" required>
+      {% for value, label in types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="row">
+    <label>Due date <input type="date" name="due_date" required></label>
+    <label>Time <small>empty means 23:59</small> <input type="time" name="due_time"></label>
+  </div>
+  <div class="row">
+    <label>Priority
+      <select name="priority">
+        <option value="">Default for the type</option>
+        {% for value, label in priorities.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Days to prepare
+      <input type="number" name="prep_days" min="0" max="365" placeholder="Default for the type">
+    </label>
+  </div>
+  <label>Notes <textarea name="notes" maxlength="2000" rows="4"></textarea></label>
+  <p class="message" id="message" hidden></p>
+  <div class="actions">
+    <button class="primary" type="submit">Save</button>
+    <button type="button" data-status="done" hidden>Mark done</button>
+    <button type="button" data-status="cancelled" hidden>Cancel deadline</button>
+    <button type="button" data-status="active" hidden>Restore</button>
+    <button type="button" class="danger" id="delete" hidden>Delete</button>
+  </div>
+</form>
+{% endblock %}

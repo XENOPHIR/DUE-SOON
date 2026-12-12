@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · DUE-SOON</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/now">DUE-SOON</a>
+    {% block nav %}
+    <nav aria-label="Main">
+      <a href="/now"{% if active == "now" %} aria-current="page"{% endif %}>Now</a>
+      <a href="/deadlines"{% if active == "deadlines" %} aria-current="page"{% endif %}>All deadlines</a>
+      <a href="/settings"{% if active == "settings" %} aria-current="page"{% endif %}>Settings</a>
+      <a class="button primary" href="/deadlines/new"{% if active == "new" %} aria-current="page"{% endif %}>+ Add</a>
+    </nav>
+    {% endblock %}
+  </header>
+  <main {% block main_attributes %}{% endblock %}>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>DUE-SOON {{ version }} · <a href="/docs">API docs</a></footer>
+</body>
+</html>

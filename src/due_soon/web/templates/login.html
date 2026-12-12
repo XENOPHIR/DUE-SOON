@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block scripts %}<script src="/static/login.js" defer></script>{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="panel">
+    <h1>Sign in</h1>
+    <form id="sign-in">
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="message" id="sign-in-message" hidden></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Create an account</h2>
+    <form id="register">
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <small>8 to 128 characters</small>
+        <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      </label>
+      <label>Invite code <small>only if registration is by invite</small>
+        <input type="text" name="invite_code" maxlength="64" autocomplete="off">
+      </label>
+      <p class="message" id="register-message" hidden></p>
+      <button type="submit">Create account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

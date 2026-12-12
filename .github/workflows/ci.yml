@@ -80,6 +80,11 @@ jobs:
           done
           exit 1
 
+      - name: Check that the image serves the web app
+        run: |
+          curl -fsS http://localhost:8000/now | grep -q "What to do now"
+          curl -fsS -o /dev/null http://localhost:8000/static/app.js
+
       - name: Show containers and logs
         if: failure()
         run: |

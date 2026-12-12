@@ -2,14 +2,15 @@
 
 Personal tracker of study and career deadlines: exams, coursework, interviews and document submissions. It shows what to work on now and sends reminders to Telegram, including the moment when it is time to start preparing.
 
-> **Status:** version 0.1.0: accounts and deadlines through the API. Next: priority zones and the web interface.
+> **Status:** version 0.2.0: accounts, deadlines, priority zones and the web interface.
 
 ## Features
 
 - Deadlines with a type, priority, preparation days and status; done and cancelled ones move to the archive
 - Priority zones that answer "what now?": overdue, today or tomorrow, time to start, soon, later
 - Settings: time zone, morning report time, reminder hours
-- Web interface (in progress)
+- Web interface: sign-in, Now (the priority zones), All deadlines (with the archive and filters),
+  Deadline (add or edit one) and Settings
 - Morning report and reminders in Telegram: planned. The rules for what to send and when are ready
   in `src/due_soon/core/reminders.py`; sending is not built yet
 
@@ -25,7 +26,8 @@ docker compose up --build
 ```
 
 Docker Compose starts PostgreSQL, applies the database migrations with a one-off `migrate` service and then starts the API.
-Then open <http://localhost:8000/v1/health> and the interactive API docs at <http://localhost:8000/docs>.
+Then open the web app at <http://localhost:8000>, the interactive API docs at
+<http://localhost:8000/docs> and the health check at <http://localhost:8000/v1/health>.
 
 ## Configuration
 
@@ -65,6 +67,18 @@ curl http://localhost:8000/v1/me -H "Authorization: Bearer <access_token>"
 The web app uses the same sign-in and keeps the token in an HttpOnly cookie. Requests that change
 data with that cookie must also send the `X-CSRF-Token` header with the value of the `due_soon_csrf`
 cookie. Sign-in is limited to 5 attempts per minute and registration to 5 per hour from one address.
+
+## Web interface
+
+Open <http://localhost:8000>, create an account and sign in. The pages:
+
+- **Now**: the priority zones, with a button to mark a deadline done
+- **All deadlines**: active deadlines or the archive, filtered by type and priority
+- **Deadline**: add a deadline, or change, finish, cancel, restore or delete one
+- **Settings**: time zone, morning report time, reminder hours, and signing out on every device
+
+The pages call the same JSON API with the session cookie and the CSRF header. Over local HTTP keep
+`COOKIE_SECURE=false` (as in `.env.example`); behind HTTPS set it to `true`.
 
 ## API
 
@@ -133,7 +147,8 @@ alembic revision --autogenerate -m "describe the change"  # after editing src/du
 ## Project structure
 
 ```text
-src/due_soon/   application code: API routes, settings, security, database models, admin commands
+src/due_soon/   application code: API routes, web pages, settings, security, database models,
+                admin commands
 migrations/     database migrations (Alembic)
 tests/          automated tests
 docs/           OpenAPI description, changelog and project documents

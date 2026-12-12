@@ -6,11 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+Priority zones, settings and the web interface.
+
 ### Added
 
 - `GET /v1/agenda`: active deadlines in five priority zones (overdue, today or tomorrow, time to start, soon, later), sorted by priority and due date.
 - `PATCH /v1/me` to change the time zone, the morning report time and the reminder hours; `GET /v1/me` shows them.
 - Reminder rules for the coming Telegram reminders: morning report, day before, due day and hours before. Sending is not built yet.
+- Web interface: sign-in page and four pages (Now with the priority zones, All deadlines with the archive and filters, Deadline to add or edit one, Settings). It uses the JSON API with the session cookie and the CSRF header.
+- Security headers on every response: Content-Security-Policy (except the API docs page), X-Frame-Options, X-Content-Type-Options and Referrer-Policy.
 
 ## [0.1.0] - 2026-12-12
 
@@ -31,5 +37,6 @@ First version: accounts and deadlines through the API.
 - CI pipeline on every push and pull request: linter, tests with coverage against PostgreSQL, dependency vulnerability scan and a smoke test of the whole Docker Compose stack.
 - Dockerfile and Docker Compose setup that starts PostgreSQL, applies migrations and runs the API with one command.
 
-[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/XENOPHIR/DUE-SOON/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/XENOPHIR/DUE-SOON/releases/tag/v0.1.0
