@@ -1,9 +1,10 @@
 """Database tables: users and their deadlines."""
 
-from datetime import datetime
+from datetime import datetime, time
 from enum import StrEnum
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     Enum,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    Time,
     false,
     func,
     text,
@@ -37,7 +39,10 @@ def _enum_column(enum_class: type[StrEnum], name: str) -> Enum:
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("email = lower(email)", name="email_lowercase"),)
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint("remind_hours_before BETWEEN 0 AND 24", name="remind_hours_before_range"),
+    )
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
@@ -46,11 +51,21 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(server_default=false())
     # Part of every login token; raised on sign-out, so older tokens stop working
     session_version: Mapped[int] = mapped_column(server_default=text("0"))
+    # Reminder settings: the local time of the morning report, and how many hours before a
+    # deadline with a time to remind (0 turns it off). Sending through Telegram is planned.
+    report_time: Mapped[time] = mapped_column(Time, server_default=text("'09:00'"))
+    remind_hours_before: Mapped[int] = mapped_column(SmallInteger, server_default=text("2"))
+    # Set when the user links Telegram; linking is not built yet
+    telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     deadlines: Mapped[list["Deadline"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
+
+    @property
+    def telegram_linked(self) -> bool:
+        return self.telegram_chat_id is not None
 
 
 class Deadline(Base):
