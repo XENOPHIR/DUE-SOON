@@ -37,7 +37,7 @@ ruff check . && ruff format --check .
 
 ## Project structure
 
-```
+```text
 src/due_soon/   application code
 tests/          automated tests
 docs/           changelog and project documents
