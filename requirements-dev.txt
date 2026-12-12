@@ -10,12 +10,18 @@ anyio==4.16.0
     #   httpx2
     #   starlette
     #   watchfiles
+argon2-cffi==25.1.0
+    # via due-soon (pyproject.toml)
+argon2-cffi-bindings==26.2.0
+    # via argon2-cffi
 boolean-py==5.0
     # via license-expression
 cachecontrol==0.15.0
     # via pip-audit
 certifi==2026.11.20
     # via requests
+cffi==2.1.1
+    # via argon2-cffi-bindings
 charset-normalizer==3.5.3
     # via requests
 click==8.5.1
@@ -28,6 +34,10 @@ cyclonedx-python-lib==11.14.0
     # via pip-audit
 defusedxml==0.7.1
     # via py-serializable
+dnspython==2.9.2
+    # via email-validator
+email-validator==2.4.0
+    # via due-soon (pyproject.toml)
 fastapi==0.168.0
     # via due-soon (pyproject.toml)
 filelock==4.5.1
@@ -47,6 +57,7 @@ httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
 idna==3.22
     # via
     #   anyio
+    #   email-validator
     #   httpx2
     #   requests
 iniconfig==2.3.1
@@ -92,6 +103,8 @@ psycopg-binary==3.3.10 ; implementation_name != 'pypy'
     # via psycopg
 py-serializable==2.2.0
     # via cyclonedx-python-lib
+pycparser==3.12 ; implementation_name != 'PyPy'
+    # via cffi
 pydantic==2.14.4
     # via
     #   fastapi
@@ -104,6 +117,8 @@ pygments==2.21.0
     # via
     #   pytest
     #   rich
+pyjwt==2.15.1
+    # via due-soon (pyproject.toml)
 pyparsing==3.3.3
     # via pip-requirements-parser
 pytest==9.2.0
@@ -117,6 +132,8 @@ python-dotenv==1.2.4
     #   pydantic-settings
     #   uvicorn
 python-json-logger==4.2.0
+    # via due-soon (pyproject.toml)
+python-multipart==0.0.34
     # via due-soon (pyproject.toml)
 pyyaml==6.0.4
     # via uvicorn
