@@ -31,10 +31,14 @@ idna==3.22
     # via
     #   anyio
     #   email-validator
+jinja2==3.1.6
+    # via due-soon (pyproject.toml)
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
-    # via mako
+    # via
+    #   jinja2
+    #   mako
 opentelemetry-api==1.46.1
     # via fastapi
 psycopg==3.3.10

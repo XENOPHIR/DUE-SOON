@@ -19,6 +19,7 @@ dependencies = [
     "email-validator>=2.2",
     # Time zone data for zoneinfo on every platform (slim containers, Windows)
     "tzdata>=2025.1",
+    "jinja2>=3.1",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +40,10 @@ version = { attr = "due_soon.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# Pages and static files of the web app go into the package as well
+[tool.setuptools.package-data]
+due_soon = ["web/templates/*.html", "web/static/*"]
 
 [tool.ruff]
 line-length = 100
