@@ -40,7 +40,15 @@ def test_register_creates_an_account_with_a_lowercase_email(client):
     body = response.json()
     assert body["email"] == EMAIL
     assert body["timezone"] == "Asia/Baku"
-    assert set(body) == {"id", "email", "timezone", "created_at"}
+    assert set(body) == {
+        "id",
+        "email",
+        "timezone",
+        "report_time",
+        "remind_hours_before",
+        "telegram_linked",
+        "created_at",
+    }
 
 
 def test_register_rejects_an_email_that_is_already_used(client):

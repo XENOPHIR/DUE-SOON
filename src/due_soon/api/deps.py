@@ -2,6 +2,7 @@
 
 import math
 import secrets
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -74,6 +75,14 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_now() -> datetime:
+    """The current moment; tests replace it to check time-based rules."""
+    return datetime.now(UTC)
+
+
+Now = Annotated[datetime, Depends(get_now)]
 
 
 def client_address(request: Request) -> str:

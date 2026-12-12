@@ -13,8 +13,10 @@ from pydantic import (
     field_validator,
 )
 
+from due_soon.core.agenda import Zone
 from due_soon.core.deadlines import start_on
 from due_soon.core.enums import DeadlineStatus, DeadlineType, Priority
+from due_soon.core.timezones import known_timezones
 from due_soon.db.models import Deadline
 
 
@@ -37,7 +39,43 @@ class UserOut(BaseModel):
     id: int
     email: str
     timezone: str
+    report_time: time = Field(description="Local time of the morning report")
+    remind_hours_before: int = Field(description="Hours before a timed deadline to remind")
+    telegram_linked: bool = Field(description="Telegram reminders are planned, not built yet")
     created_at: datetime
+
+
+class SettingsUpdate(BaseModel):
+    """Only the fields that are sent change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    timezone: str | None = Field(default=None, description="IANA time zone, for example Asia/Baku")
+    report_time: time | None = Field(
+        default=None, description="Local time of the morning report, for example 09:00"
+    )
+    remind_hours_before: int | None = Field(
+        default=None, ge=0, le=24, description="Hours before a timed deadline; 0 turns it off"
+    )
+
+    @field_validator("timezone", "report_time", "remind_hours_before")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("cannot be null")
+        return value
+
+    @field_validator("timezone")
+    @classmethod
+    def known_timezone(cls, value: str) -> str:
+        if value not in known_timezones():
+            raise ValueError("unknown time zone, use a name like Asia/Baku or Europe/Rome")
+        return value
+
+    @field_validator("report_time")
+    @classmethod
+    def report_time_is_local(cls, value: time) -> time:
+        return _check_time(value)
 
 
 class TokenResponse(BaseModel):
@@ -186,3 +224,15 @@ class DeadlineList(BaseModel):
     total: int = Field(description="How many deadlines match, before limit and offset")
     limit: int
     offset: int
+
+
+class AgendaZone(BaseModel):
+    zone: Zone
+    items: list[DeadlineOut]
+
+
+class Agenda(BaseModel):
+    today: date = Field(description="Today in the user's time zone")
+    zones: list[AgendaZone] = Field(
+        description="overdue, today_or_tomorrow, time_to_start, soon, later; always all five"
+    )
