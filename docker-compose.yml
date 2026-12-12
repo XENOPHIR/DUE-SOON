@@ -1,12 +1,57 @@
+# Local stack: PostgreSQL, a one-off migration job and the API.
+# Start everything with: docker compose up --build
+
+x-app: &app
+  build: .
+  image: due-soon:local
+  env_file:
+    - path: .env
+      required: false
+
+x-database-url: &database-url
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-due_soon}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-due_soon}
+
 services:
-  api:
-    build: .
-    image: due-soon:local
-    env_file:
-      - path: .env
-        required: false
+  db:
+    image: postgres:16-alpine
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-due_soon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-due_soon}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      # Reachable only from this computer, for example by a database client
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Applies database migrations, then exits; the API starts only if it succeeded
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *app
+    environment:
+      <<: *database-url
       PORT: ${PORT:-8000}
     ports:
       - "${PORT:-8000}:${PORT:-8000}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
+
+volumes:
+  db-data:
